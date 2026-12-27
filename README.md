@@ -1,16 +1,15 @@
 # Site da Kodara
 
-Página única, sem passo de compilação. Publica-se a pasta tal como está em qualquer alojamento de ficheiros.
+Página única, sem passo de compilação, publicada no GitHub Pages a partir deste ramo.
 
 Ver no computador: `python3 -m http.server 8000` e abrir `http://localhost:8000`.
 
 - `index.html`: textos, estilos e contactos (procura por `CONTACTOS: preenche aqui`)
-- `assets/walk.js`: a visita em 3D (rua, porta, estúdio, mesa)
-- `assets/site.js`: scroll, história, formulário e menu
+- `assets/app.js`: simulador, menu e formulário (os textos de cada área estão em `TYPES`)
+- `assets/shop.js`: a loja em 3D da abertura
 - `assets/three.min.js`: three.js 0.160.0, só com as partes usadas
-- `assets/poster.webp`, `poster-m.webp`: imagem enquanto o 3D carrega e para quem desativa animações
+- `assets/poster.webp`, `poster-m.webp`: imagem da loja enquanto o 3D carrega, ou se não carregar
 
-## Contactos e preços
-Os três pacotes estão "Sob orçamento".
+Ao mudar `app.js` ou `shop.js`, aumenta o número em `?v=` para os telemóveis não usarem a versão antiga.
 
 O contacto é só o Instagram. WhatsApp e email aparecem na página quando forem preenchidos no objeto `KODARA`.

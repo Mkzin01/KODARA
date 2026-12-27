@@ -1,32 +1,15 @@
-/* Kodara: a abertura em 3D (rua, porta, estúdio, mesa).
-   createWalk(canvas) devolve { resize, render(s), ballAt(), END }.
-   s = scroll em ecrãs. Tudo depende só de s, por isso anda para a frente e para trás. */
+/* Kodara: a loja em 3D da abertura.
+   createShop(canvas) devolve { resize, setName(nome), door(0..1), look(x, y), render() }. */
 (function () {
   const BLUE = '#1E3FAE', MID = '#2C4FC4', PALE = '#CFDDF8', WHITE = '#FFFFFF', NIGHT = '#14192B', YELLOW = '#F5B72E';
   const WORD = document.querySelector('#word path').getAttribute('d');
   const ICON = document.querySelector('#k path').getAttribute('d');
-  const END = 5.2;
 
   // Navegadores mais antigos não têm roundRect
   if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
     this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r);
     this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath();
   };
-
-  // Curva cúbica monótona: passa por todos os pontos sem ultrapassar
-  function track(keys) {
-    const n = keys.length, x = keys.map(k => k[0]), y = keys.map(k => k[1]), d = [], m = [];
-    for (let i = 0; i < n - 1; i++) d[i] = (y[i + 1] - y[i]) / (x[i + 1] - x[i]);
-    m[0] = 0; m[n - 1] = 0;
-    for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]);
-    return t => {
-      if (t <= x[0]) return y[0];
-      if (t >= x[n - 1]) return y[n - 1];
-      let i = 0; while (t > x[i + 1]) i++;
-      const h = x[i + 1] - x[i], u = (t - x[i]) / h, u2 = u * u, u3 = u2 * u;
-      return (2 * u3 - 3 * u2 + 1) * y[i] + (u3 - 2 * u2 + u) * h * m[i] + (-2 * u3 + 3 * u2) * y[i + 1] + (u3 - u2) * h * m[i + 1];
-    };
-  }
 
   function canvasTex(w, h, draw, repeat) {
     const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -104,7 +87,7 @@
     g.fillStyle = '#A9C0F2'; g.beginPath(); g.moveTo(0, h); g.quadraticCurveTo(w * .4, h * .86, w, h * .95); g.lineTo(w, h); g.fill();
   }
 
-  window.createWalk = function (canvas) {
+  window.createShop = function (canvas) {
     const T = THREE;
     const R = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     R.outputColorSpace = T.SRGBColorSpace;
@@ -180,6 +163,7 @@
     const flag = new T.Group(); flag.position.set(-3.02, 2.62, .15); scene.add(flag);
     box(.05, .05, .75, M.blue, 0, .5, .32, flag); box(.09, .82, .74, M.white, 0, .02, .42, flag);
     [-1, 1].forEach(sd => { const k = relief(ICON, .5, .02, M.blue); k.rotation.y = sd * Math.PI / 2; k.position.set(.045 * sd, .02, .42); flag.add(k); });
+    const mark = scene.children.length;
     // Prédios vizinhos
     box(13, 9.4, .2, M.wall, -9.86, 4.7, -.2); box(13, .55, .1, M.pale, -9.86, .275, -.06);
     box(13, 9.4, .2, M.soft, 9.86, 4.7, -.2); box(13, .55, .1, M.pale, 9.86, .275, -.06);
@@ -190,6 +174,7 @@
       for (let j = 0; j < 9; j++) box(.025, .7, .025, M.blue, x - .7 + j * .175, 7.35, .33, null, false);
       box(1.5, .035, .035, M.blue, x, 7.7, .33);
     });
+    const street = scene.children.slice(mark); // escondidos no telemóvel, onde o fundo é liso
     // Vasos
     [-1.18, 1.18].forEach(x => {
       add(new T.CylinderGeometry(.2, .15, .38, 28), M.white, x, .19, .42);
@@ -257,60 +242,38 @@
     const glow = new T.PointLight(YELLOW, 1.6, 4, 1.6); scene.add(glow);
     const cord = box(.012, .32, .012, M.night, 0, 2.62, .28, null, false);
 
-    /* ---------- Percurso ---------- */
-    let P = {}, W = 1, H = 1, small = false;
-    function paths() {
-      const tan = Math.tan(cam.fov * Math.PI / 360);
-      const fill = .88 * Math.min(SH / 2 / tan, SW / 2 / (tan * cam.aspect));
-      const v = (...k) => track(k);
-      if (!small) P = {
-        x: v([0, -3.15], [.9, -.8], [1.6, 0], [2.3, 0], [2.85, .9], [3.45, -1], [4.05, .9], [4.6, 0], [END, 0]),
-        z: v([0, 10.5], [.9, 5.4], [1.6, 2.7], [2.3, -.7], [2.85, -2.7], [3.45, -5.2], [4.05, -7.6], [4.6, -9.1], [END, SZ + fill]),
-        y: v([0, 1.75], [1.6, 1.6], [4.05, 1.7], [4.6, 1.55], [END, SY]),
-        w: v([0, 0], [1.6, 0], [2.2, .12], [2.85, 1.12], [3.45, -1.1], [4.05, 1.1], [4.6, 0], [END, 0]),
-        sh: v([0, .16], [1.6, .1], [2.3, 0], [END, 0]), sx: v([0, 0], [END, 0])
-      };
-      else P = {
-        x: v([0, 0], [1.6, 0], [2.3, .3], [2.85, 1.9], [3.45, -3.1], [4.05, 2.5], [4.6, 0], [END, 0]),
-        z: v([0, 10.2], [.9, 6.4], [1.6, 3.2], [2.3, -.7], [2.85, -3.6], [3.45, -6.2], [4.05, -8.7], [4.6, -8.9], [END, SZ + fill]),
-        y: v([0, 1.75], [1.6, 1.6], [4.05, 1.75], [4.6, 1.5], [END, SY]),
-        w: v([0, 0], [1.6, 0], [2.2, .1], [2.85, 1.45], [3.45, -1.45], [4.05, 1.45], [4.6, 0], [END, 0]),
-        sh: v([0, H < 700 ? .68 : .6], [1.2, .12], [2.3, .08], [4.05, .08], [4.6, 0], [END, 0]), sx: v([0, 0], [END, 0])
-      };
-      P.door = v([1, 0], [1.95, 1]);
-      // a bola: candeeiro, depois guia, por fim à frente do ecrã
-      P.bx = v([0, 0], [1.25, 0], [2.2, 0], [2.85, -2.2], [3.45, 2.2], [4.05, -2.2], [4.6, 0], [END, 0]);
-      P.by = v([0, 2.32], [1.25, 2.32], [1.8, 1.75], [2.85, small ? 2.85 : 2.5], [3.45, small ? 2.95 : 2.85], [4.05, 2.75], [4.6, 1.5], [END, SY]);
-      P.bz = v([0, .28], [1.25, .28], [2.2, -3], [2.85, small ? -4.1 : -5.0], [3.45, small ? -6.7 : -7.9], [4.05, small ? -9.2 : -10.2], [4.6, SZ + .3], [END, SZ + .06]);
-      P.br = v([0, .15], [1.25, .15], [2.2, .13], [4.05, .13], [END, .045]);
-    }
-    let lastDoor = -1;
-    function pose(s) {
-      cam.position.set(P.x(s), P.y(s), P.z(s));
-      cam.rotation.set(0, P.w(s), 0, 'YXZ');
-      cam.updateProjectionMatrix();
-      cam.projectionMatrix.elements[9] = P.sh(s); // deslocamento da lente: mantém as verticais direitas
-      cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
-      cam.updateMatrixWorld();
-      const o = P.door(s); doors[0].rotation.y = o * 1.65; doors[1].rotation.y = -o * 1.65;
-      ball.position.set(P.bx(s), P.by(s), P.bz(s)); ball.scale.setScalar(P.br(s)); glow.position.copy(ball.position);
-      cord.visible = s < 1.3;
-      if (o !== lastDoor) { R.shadowMap.needsUpdate = true; lastDoor = o; }
-    }
-    const tmp = new T.Vector3();
+    /* ---------- Placa com o nome do visitante ---------- */
+    const pc = document.createElement('canvas'); pc.width = 2048; pc.height = 384;
+    const pt = new T.CanvasTexture(pc); pt.colorSpace = T.SRGBColorSpace; pt.anisotropy = 8;
+    const plate = add(new T.PlaneGeometry(5.7, 1.08), flat(WHITE, { map: pt }), 0, 3.62, .125, null, false); plate.visible = false;
+
+    let small = false, lx = 0, ly = 0;
     return {
-      END,
-      resize(w, h) {
-        W = w; H = h; small = matchMedia('(max-width:819px) and (min-height:501px),(max-width:819px) and (orientation:portrait),(max-width:1100px) and (orientation:portrait)').matches;
-        R.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 2 : 1.75)); R.setSize(w, h, false);
-        cam.aspect = w / h; cam.fov = small ? 58 : 42; cam.updateProjectionMatrix(); paths();
+      setName(name) {
+        plate.visible = !!name; sign.visible = flag.visible = !name;
+        if (name) {
+          const g = pc.getContext('2d'); g.fillStyle = WHITE; g.fillRect(0, 0, 2048, 384);
+          let size = 250; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = BLUE;
+          do { g.font = '600 ' + size + 'px Gabarito, sans-serif'; size -= 6; } while (g.measureText(name).width > 1900 && size > 60);
+          g.fillText(name, 1024, 192 + size * .34); pt.needsUpdate = true;
+        }
+        R.shadowMap.needsUpdate = true;
       },
-      render(s) { pose(Math.min(s, END)); R.render(scene, cam); },
-      // onde a bola fica no ecrã quando a visita acaba
-      ballAt() {
-        pose(END); tmp.copy(ball.position).project(cam);
-        const d = cam.position.z - ball.position.z;
-        return { x: (tmp.x + 1) / 2 * W, y: (1 - tmp.y) / 2 * H, r: ball.scale.x / d / Math.tan(cam.fov * Math.PI / 360) * H / 2 };
+      door(o) { doors[0].rotation.y = o * 1.45; doors[1].rotation.y = -o * 1.45; R.shadowMap.needsUpdate = true; },
+      look(x, y) { lx = x; ly = y; },
+      resize(w, h, phone) {
+        small = phone; street.forEach(o => { o.visible = !phone; });
+        R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.setSize(w, h, false);
+        cam.aspect = w / h; cam.fov = small ? 44 : 42; cam.updateProjectionMatrix(); R.shadowMap.needsUpdate = true;
+      },
+      render() {
+        // telemóvel: loja centrada no seu próprio espaço; computador: loja à direita do texto
+        const dist = small ? Math.max(8.2, 3.75 / (Math.tan(cam.fov * Math.PI / 360) * cam.aspect)) : 10.5;
+        cam.position.set((small ? 0 : -3.15) + lx * .55, (small ? 2.3 : 1.75) - ly * .25, dist);
+        cam.rotation.set(0, lx * .045, 0, 'YXZ'); cam.updateProjectionMatrix();
+        cam.projectionMatrix.elements[9] = small ? 0 : .16; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+        ball.position.set(0, 2.32, .28); ball.scale.setScalar(.15); glow.position.copy(ball.position);
+        R.render(scene, cam);
       }
     };
   };
