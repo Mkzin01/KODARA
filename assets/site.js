@@ -15,8 +15,8 @@
   /* ---------- Contacto ---------- */
   const wa = KODARA.whatsapp.replace(/\D/g, ''), ct = $('#ct');
   const row = (k, v, href) => { const li = document.createElement('li'), s = document.createElement('span'); s.textContent = k; const a = document.createElement(href ? 'a' : 'span'); a.textContent = v; if (href) { a.href = href; a.rel = 'noopener'; } li.append(s, a); ct.append(li); };
-  row('WhatsApp', wa ? '+' + wa : '[número]', wa && 'https://wa.me/' + wa);
-  row('Email', KODARA.email || '[email]', KODARA.email && 'mailto:' + KODARA.email);
+  if (wa) row('WhatsApp', '+' + wa, 'https://wa.me/' + wa);
+  if (KODARA.email) row('Email', KODARA.email, 'mailto:' + KODARA.email);
   row('Instagram', '@' + KODARA.instagram, 'https://www.instagram.com/' + KODARA.instagram);
   $('#send').textContent = wa ? 'Enviar por WhatsApp' : 'Copiar e abrir o Instagram';
   $('#hint').textContent = wa ? 'Abre o WhatsApp com a mensagem já escrita. Só segue quando carregares em enviar.' : 'Copiamos o pedido e abrimos a conversa no Instagram. É só colar e enviar.';

@@ -11,4 +11,6 @@ Ver no computador: `python3 -m http.server 8000` e abrir `http://localhost:8000`
 - `assets/poster.webp`, `poster-m.webp`: imagem enquanto o 3D carrega e para quem desativa animações
 
 ## Por preencher
-WhatsApp e email (objeto `KODARA`), os três `[preço]` e o `[prazo]` nas perguntas.
+Os três `[preço]` e o `[prazo]` nas perguntas.
+
+O contacto é só o Instagram. WhatsApp e email aparecem na página quando forem preenchidos no objeto `KODARA`.
