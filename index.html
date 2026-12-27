@@ -54,6 +54,8 @@ h1{font-size:clamp(42px,min(5.3vw,9.4svh),88px)}
 .hero p{margin:24px 0 32px;font-size:clamp(18px,1.45vw,22px);max-width:28em}
 .acts{display:flex;gap:14px 30px;align-items:center;flex-wrap:wrap}
 .tags{display:contents}
+#play[hidden]{display:none}
+.photo{position:absolute;inset:0;background:var(--pale) url(assets/poster.webp) center/cover;transform-origin:72% 62%}.photo.white{background:#fff;opacity:0}
 .tag{display:none}
 #ball{display:none}
 
@@ -227,7 +229,7 @@ footer .f a{text-underline-offset:4px;padding:10px 0}
  .nav .btn{padding:0 16px}
  .hero{align-items:flex-start;padding-top:calc(var(--nav) + 3.4svh);background-image:url(assets/poster-m.webp)}
  .film #stage{background-image:url(assets/poster-m.webp)}
- .film .hero{background:none}
+ .film .hero{background:none}.photo{background-image:url(assets/poster-m.webp);transform-origin:50% 78%}.photo.white{background:#fff}
  .hero .in{width:100%}h1{font-size:clamp(34px,min(10.4vw,5.6svh),52px)}
  .hero p{margin:12px 0 16px;font-size:17px;line-height:1.4}
  .hero .acts{gap:6px 16px}.hero .acts .btn{padding:0 20px;font-size:17px;min-height:50px}.hero .acts .link{font-size:16px}
@@ -292,7 +294,7 @@ footer .f a{text-underline-offset:4px;padding:10px 0}
  <section class="hero" id="hero"><div class="in">
   <h1>Fazemos o site do teu negócio, do princípio ao fim.</h1>
   <p>Identidade visual, websites e Google para pequenos negócios em Portugal, explicados em português claro.</p>
-  <div class="acts"><a class="btn" href="#contacto">Pedir orçamento</a><a class="link" href="#servicos">Ver o que fazemos</a></div>
+  <div class="acts"><a class="btn" href="#contacto">Pedir orçamento</a><a class="link" href="#servicos">Ver o que fazemos</a><button class="btn w" id="play" type="button" hidden>Ver com animação</button></div>
  </div></section>
  <div class="tags">
   <div class="tag" data-w="1.15,1.4,1.9,2.15"><div class="disp">Entra.</div><p>A porta está aberta.</p></div>
@@ -411,7 +413,7 @@ footer .f a{text-underline-offset:4px;padding:10px 0}
 const KODARA = { whatsapp: '', email: '', instagram: 'kodara.pt' };
 </script>
 <script src="assets/three.min.js" defer></script>
-<script src="assets/walk.js" defer></script>
-<script src="assets/site.js" defer></script>
+<script src="assets/walk.js?v=2" defer></script>
+<script src="assets/site.js?v=2" defer></script>
 </body>
 </html>

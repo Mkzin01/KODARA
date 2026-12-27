@@ -47,17 +47,29 @@
 
   /* ---------- Visita + história ---------- */
   const track = $('#track'), stage = $('#stage'), cv = $('#cv'), ball = $('#ball');
+  const play = $('#play'), KEY = 'kodara-animacao';
+  let chosen = false; try { chosen = localStorage.getItem(KEY) === '1'; } catch (_) {}
+  // Telemóvel com "reduzir movimento": versão parada, com um botão para ligar a animação
+  if (still && !chosen) {
+    play.hidden = false;
+    play.onclick = () => { play.hidden = true; try { localStorage.setItem(KEY, '1'); } catch (_) {} scrollTo(0, 0); film(); };
+    return;
+  }
+  film();
+
+  function film() {
   let walk = null;
-  if (!still) { try { walk = window.THREE && createWalk(cv); } catch (err) { walk = null; } }
-  if (!walk) { cv.remove(); return; } // sem 3D ou com menos movimento: a página fica normal, com tudo à vista
+  try { walk = window.THREE && createWalk(cv); } catch (err) { console.warn('Kodara: sem 3D', err); }
+  if (!walk) { cv.style.display = 'none'; walk = photo(); } // sem 3D: a mesma história, a partir da imagem da loja
 
   document.documentElement.classList.add('film');
-  const END = walk.END, START = [END, 6.7, 8.2, 9.9, 11.35], LAST = 12.6;
+  const END = walk.END, START = [0, 1.5, 3, 4.7, 6.15].map(x => END + x), LAST = END + 7.4;
+  track.style.height = 'calc(100svh * ' + (LAST + 1) + ')';
   const scenes = $$('.sc').map((el, i) => ({
     el, s: START[i], len: (START[i + 1] || LAST) - START[i],
     parts: $$('[data-at]', el).map(p => ({ p, at: +p.dataset.at, from: p.dataset.from })), b: $('[data-ball]', el)
   }));
-  const tags = $$('.tag').map(el => ({ el, w: el.dataset.w.split(',').map(Number) }));
+  const tags = (walk.photo ? [] : $$('.tag')).map(el => ({ el, w: el.dataset.w.split(',').map(Number) }));
   const hero = $('#hero'), cta = $('#cta'), jump = $('#jump'), typed = $('#typed'), query = typed.textContent;
   let vw = 0, vh = 0, A = [], goal = 0, s = 0, last = 0, shown = -1, dirty = true;
 
@@ -130,4 +142,16 @@
   (document.fonts ? document.fonts.load('600 40px Gabarito').then(() => document.fonts.ready) : Promise.resolve()).then(measure);
   measure(); requestAnimationFrame(tick);
   window.__s = () => s;
+  }
+
+  // Alternativa sem WebGL: aproxima a imagem da loja até ao branco
+  function photo() {
+    const img = document.createElement('div'), white = document.createElement('div'); let w = 0, h = 0;
+    img.className = 'photo'; white.className = 'photo white'; cv.after(img, white);
+    return {
+      END: 1.6, photo: true, resize(a, b) { w = a; h = b; },
+      render(s) { const q = clamp(s / 1.6); img.style.transform = 'scale(' + (1 + 2.4 * q * q) + ')'; white.style.opacity = clamp((q - .55) / .4); },
+      ballAt() { return { x: w / 2, y: h / 2, r: 24 }; }
+    };
+  }
 })();
